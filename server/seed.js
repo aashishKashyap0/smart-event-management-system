@@ -1,15 +1,19 @@
 const bcrypt = require("bcryptjs");
 const mongoose = require("mongoose");
-const User = require("./models/User");
+const dotenv = require("dotenv");
+const User = require("./src/models/User");
 
-const MONGO_URI = "mongodb+srv://aashish:Aashish123@college-event-cluster.8lp8qrp.mongodb.net/college_event";
+// Load environment variables
+dotenv.config();
 
 const seedUsers = async () => {
   try {
-    await mongoose.connect(MONGO_URI);
-    console.log("MongoDB connected");
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("✅ MongoDB connected");
 
-    await User.deleteMany(); // optional but good for clean seed
+    // Clear existing users
+    await User.deleteMany();
+    console.log("🗑️  Cleared existing users");
 
     const passwordHash = await bcrypt.hash("password123", 10);
 
@@ -18,28 +22,36 @@ const seedUsers = async () => {
         name: "Student User",
         email: "student@college.edu",
         passwordHash,
-        role: "STUDENT"
+        role: "STUDENT",
+        department: "Computer Science"
       },
       {
         name: "Coordinator User",
         email: "coordinator@college.edu",
         passwordHash,
-        role: "COORDINATOR"
+        role: "COORDINATOR",
+        department: "Computer Science"
       },
       {
         name: "HOD User",
         email: "hod@college.edu",
         passwordHash,
-        role: "HOD"
+        role: "HOD",
+        department: "Computer Science"
       }
     ];
 
     await User.insertMany(users);
 
-    console.log("✅ Demo users inserted successfully");
+    console.log("✅ Demo users created successfully!");
+    console.log("\n📝 Login Credentials:");
+    console.log("Student: student@college.edu / password123");
+    console.log("Coordinator: coordinator@college.edu / password123");
+    console.log("HOD: hod@college.edu / password123");
+    
     process.exit(0);
   } catch (error) {
-    console.error(error);
+    console.error("❌ Seed error:", error);
     process.exit(1);
   }
 };

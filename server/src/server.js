@@ -3,10 +3,11 @@
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const path = require("path");
 const connectDB = require("./config/db");
 
-// Load env
-dotenv.config();
+// Load env from parent directory
+dotenv.config({ path: path.join(__dirname, '../.env') });
 
 // Connect DB
 connectDB();
@@ -16,7 +17,16 @@ const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
-app.use(cors());
+// CORS configuration for hosted frontend
+const corsOptions = {
+  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  credentials: true,
+  optionsSuccessStatus: 200
+};
+
+console.log('🔧 CORS Origin:', corsOptions.origin); // Debug log
+
+app.use(cors(corsOptions));
 app.use(express.json());
 
 // Test route

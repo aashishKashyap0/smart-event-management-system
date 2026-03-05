@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import axios from 'axios';
+import api from '../utils/api';
 
 const AuthContext = createContext();
 
@@ -32,9 +33,11 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
-      const response = await axios.post('/api/auth/login', { email, password });
+      // Use the api instance which already has the correct baseURL
+      const response = await api.post('/auth/login', { email, password });
       
-      if (response.data.success) {
+      // Backend returns { message, token, user }
+      if (response.data.token && response.data.user) {
         const { token, user } = response.data;
         
         // Save to state
@@ -50,6 +53,11 @@ export const AuthProvider = ({ children }) => {
         
         return { success: true, user };
       }
+      
+      return {
+        success: false,
+        message: response.data.message || 'Login failed'
+      };
     } catch (error) {
       console.error('Login error:', error);
       return {
