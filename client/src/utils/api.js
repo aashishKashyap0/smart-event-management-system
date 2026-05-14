@@ -2,12 +2,14 @@ import axios from 'axios';
 
 // Axios instance
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: {
     "Content-Type": "application/json",
   },
   withCredentials: true,
 });
+
+console.debug('API baseURL:', api.defaults.baseURL);
 
 // Add token to requests if it exists
 api.interceptors.request.use(

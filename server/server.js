@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const Auditorium = require('./models/Auditorium');
 
 // Load environment variables
 dotenv.config();
@@ -46,8 +47,42 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Database connection
+const seedDefaultAuditoriums = async () => {
+  try {
+    const count = await Auditorium.countDocuments();
+    if (count === 0) {
+      await Auditorium.insertMany([
+        {
+          name: 'Main Auditorium',
+          capacity: 500,
+          location: 'Building A, Ground Floor',
+          facilities: ['Projector', 'Sound System', 'AC', 'Stage']
+        },
+        {
+          name: 'Seminar Hall 1',
+          capacity: 150,
+          location: 'Building B, First Floor',
+          facilities: ['Projector', 'Whiteboard', 'AC']
+        },
+        {
+          name: 'Open Air Theatre',
+          capacity: 300,
+          location: 'Campus Grounds',
+          facilities: ['Stage', 'Sound System', 'Lighting']
+        }
+      ]);
+      console.log('✅ Default auditoriums seeded successfully');
+    }
+  } catch (error) {
+    console.error('❌ Error seeding default auditoriums:', error);
+  }
+};
+
 mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('✅ MongoDB connected successfully'))
+  .then(async () => {
+    console.log('✅ MongoDB connected successfully');
+    await seedDefaultAuditoriums();
+  })
   .catch(err => console.error('❌ MongoDB connection error:', err));
 
 // Routes

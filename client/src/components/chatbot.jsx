@@ -2,21 +2,49 @@
 // FILE: client/src/components/Chatbot.jsx
 // =======================================
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../utils/api"; // your axios instance with token
+
+const INITIAL_MESSAGE = {
+  sender: "bot",
+  text: "Hi! I'm your Event Assistant. Ask me about events, registration, QR check-in, etc.",
+};
 
 const Chatbot = () => {
   const { user, isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([
-    {
-      sender: "bot",
-      text: "Hi! I'm your Event Assistant. Ask me about events, registration, QR check-in, etc.",
-    },
-  ]);
+  const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
+
+  // Load chat history from localStorage when user logs in or changes
+  useEffect(() => {
+    if (!isAuthenticated || !user?.id) {
+      setMessages([INITIAL_MESSAGE]);
+      return;
+    }
+
+    // Load user-specific chat history from localStorage
+    const savedMessages = localStorage.getItem(`chat_history_${user.id}`);
+    if (savedMessages) {
+      try {
+        setMessages(JSON.parse(savedMessages));
+      } catch (e) {
+        console.error("Failed to load chat history:", e);
+        setMessages([INITIAL_MESSAGE]);
+      }
+    } else {
+      setMessages([INITIAL_MESSAGE]);
+    }
+  }, [isAuthenticated, user?.id]);
+
+  // Save chat history to localStorage whenever messages change
+  useEffect(() => {
+    if (isAuthenticated && user?.id) {
+      localStorage.setItem(`chat_history_${user.id}`, JSON.stringify(messages));
+    }
+  }, [messages, isAuthenticated, user?.id]);
 
   // If not logged in, don't show chatbot at all
   if (!isAuthenticated) return null;

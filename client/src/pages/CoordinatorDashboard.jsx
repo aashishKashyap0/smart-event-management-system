@@ -37,6 +37,7 @@ const CoordinatorDashboard = () => {
     endTime: ''
   });
   const [availableAudis, setAvailableAudis] = useState([]);
+  const [availabilityChecked, setAvailabilityChecked] = useState(false);
 
   // Registrations modal
   const [selectedEvent, setSelectedEvent] = useState(null);
@@ -120,6 +121,7 @@ const CoordinatorDashboard = () => {
         endTime: audiForm.endTime
       });
       setAvailableAudis(res.data.available || []);
+      setAvailabilityChecked(true);
     } catch (err) {
       setError('Failed to check availability');
       setTimeout(() => setError(''), 3000);
@@ -144,6 +146,7 @@ const CoordinatorDashboard = () => {
         endTime: ''
       });
       setAvailableAudis([]);
+      setAvailabilityChecked(false);
       
       // Reload bookings
       loadData();
@@ -538,6 +541,12 @@ const CoordinatorDashboard = () => {
                   Check Availability
                 </button>
 
+                {availabilityChecked && availableAudis.length === 0 && (
+                  <p className="text-sm text-red-500 mt-3">
+                    No auditoriums are available for the selected date and time.
+                  </p>
+                )}
+
                 {/* Available Auditoriums */}
                 {availableAudis.length > 0 && (
                   <div>
@@ -573,6 +582,7 @@ const CoordinatorDashboard = () => {
                     onClick={() => {
                       setShowAudiForm(false);
                       setAvailableAudis([]);
+                      setAvailabilityChecked(false);
                     }}
                     className="btn-secondary"
                   >
